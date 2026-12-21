@@ -1,0 +1,12 @@
+{
+    "name": "nah-youtube-not-interested",
+    "private": true,
+    "description": "Dev tooling for the Nah browser extension. The extension itself lives in src/ and has no build step.",
+    "scripts": {
+        "format:check": "prettier --check src"
+    },
+    "devDependencies": {
+        "prettier": "^3.10.3",
+        "web-ext": "^10.10.0"
+    }
+}

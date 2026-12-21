@@ -2,3 +2,4 @@
 *.zip
 dist
 scripts/
+node_modules
