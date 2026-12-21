@@ -3,6 +3,7 @@
     "private": true,
     "description": "Dev tooling for the Nah browser extension. The extension itself lives in src/ and has no build step.",
     "scripts": {
+        "format": "prettier --write src",
         "format:check": "prettier --check src"
     },
     "devDependencies": {

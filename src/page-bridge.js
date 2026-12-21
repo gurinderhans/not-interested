@@ -34,7 +34,7 @@ window.addEventListener("message", (e) => {
                 clientX: cx,
                 clientY: cy,
                 ...init,
-            })
+            }),
         );
 
     const mouse = (type, init = {}) =>
@@ -48,7 +48,7 @@ window.addEventListener("message", (e) => {
                 clientX: cx,
                 clientY: cy,
                 ...init,
-            })
+            }),
         );
 
     const tryTouch = (type) => {
@@ -72,7 +72,7 @@ window.addEventListener("message", (e) => {
                     touches: type === "touchend" ? [] : [t],
                     targetTouches: type === "touchend" ? [] : [t],
                     changedTouches: [t],
-                })
+                }),
             );
         } catch {}
     };

@@ -268,4 +268,3 @@ const SUBSCRIPTION_LABELS = {
     "ja-JP": { nah: "非表示" },
     "ko-KR": { nah: "숨기기" },
 };
-

@@ -15,7 +15,7 @@
 
 - `./debug.sh`: run the extension in Firefox with `web-ext run --devtools`.
 - `./build.sh <version>`: zip the extension into `dist/nah-<version>.zip`.
-- Formatting: Prettier, using `src/.prettierrc` (4-space indent).
+- `npm run format` / `npm run format:check`: Prettier, using the root `.prettierrc` (4-space indent).
 
 ## Working agreement
 

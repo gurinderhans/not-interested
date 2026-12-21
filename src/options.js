@@ -8,11 +8,11 @@ document.getElementById("save").addEventListener("click", () => {
     const shouldHideNahButton =
         document.getElementById("hide-nah-button").checked;
     const shouldHideChannelButton = document.getElementById(
-        "hide-channel-button"
+        "hide-channel-button",
     ).checked;
     const nahButtonLabel = document.getElementById("nah-button-label").value;
     const channelButtonLabel = document.getElementById(
-        "channel-button-label"
+        "channel-button-label",
     ).value;
     const isTouchscreenEnabled =
         document.getElementById("touchscreen-mode").checked;
@@ -33,7 +33,7 @@ document.getElementById("save").addEventListener("click", () => {
             setTimeout(() => {
                 document.getElementById("status").innerHTML = "";
             }, 5000);
-        }
+        },
     );
 });
 
