@@ -1,6 +1,5 @@
 .DS_Store
 *.zip
 dist
-scripts/
 node_modules
 .cache/

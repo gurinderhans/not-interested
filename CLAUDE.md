@@ -9,14 +9,14 @@
 - `src/constants.js`: `LABELS` (homepage and sidebar) and `SUBSCRIPTION_LABELS` (subscriptions feed), keyed by YouTube's `<html lang>`.
 - `src/options.html` / `src/options.js`: settings saved to `storage.sync` (`fontSize`, `isDebuggingEnabled`, `shouldHideNahButton`, `shouldHideChannelButton`, `nahButtonLabel`, `channelButtonLabel`, `isTouchscreenEnabled`).
 - `src/touchscreen.js`, `src/page-bridge.js`: experimental touchscreen click support.
-- `scripts/scrape-labels.js`: run in the browser console on YouTube to scrape menu labels for each language.
+- `scripts/scrape-labels.js`: paste into the browser console on YouTube, with YouTube's language set to the one you're adding. It prints the `LABELS` entry (or the `SUBSCRIPTION_LABELS` entry, on `/feed/subscriptions`) to add to `constants.js`.
 
 ## Commands
 
 - `./debug.sh`: run the extension in Firefox with `web-ext run --devtools`.
 - `./build.sh <version>`: zip the extension into `dist/nah-<version>.zip`.
 - `npm run lint`: `web-ext lint` (the add-on store's validator) on `src/`. Warnings fail the run.
-- `npm run format` / `npm run format:check`: Prettier on `src/` and `tests/`, using the root `.prettierrc` (4-space indent).
+- `npm run format` / `npm run format:check`: Prettier on `src/`, `tests/` and `scripts/`, using the root `.prettierrc` (4-space indent).
 - `npm run test:unit`: unit tests in `tests/unit/`, using Node's built-in test runner.
 - `npm run test:packaging`: runs `build.sh` and checks the zip has every file the manifest and options page need (`tests/packaging.test.js`).
 - `npm run test:e2e`: end-to-end tests in `tests/e2e/`, in Chrome and Firefox via Puppeteer. Saved pages from `tests/e2e/pages/` are served for youtube.com requests, and all other network requests are blocked. Use `E2E_BROWSERS=firefox` (or `chrome`) to run one browser. `npm install` downloads the test browsers into `.cache/puppeteer/` (see `.puppeteerrc.cjs`).
