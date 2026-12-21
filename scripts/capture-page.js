@@ -2,7 +2,7 @@
 //
 // Paste into the browser console on youtube.com: the homepage, a watch page
 // (for the sidebar), or /feed/subscriptions. It saves a few video tiles (plus
-// a mix tile, if one is on the page) and the ⋮ menu of the first tile, then
+// a mix tile, if one is on the page; ads are skipped) and one tile's ⋮ menu, then
 // downloads them as youtube-<page>-<lang>.html.
 //
 // The saved page has no YouTube scripts, styles or images. Titles, channel
@@ -15,6 +15,9 @@
 
     // Outermost tile elements nah.js works with (see addNahBtns in nah.js).
     const TILE_SELECTOR = "yt-lockup-view-model, ytd-rich-grid-media";
+    // The elements nah.js adds its buttons to. Tiles without one (e.g. ads)
+    // are skipped, just as nah.js skips them.
+    const BUTTON_TARGET_SELECTOR = "yt-lockup-metadata-view-model, #details";
     const MENU_BUTTON_SELECTOR =
         ".ytLockupMetadataViewModelMenuButton button, #menu #button";
     const isMixTile = (tile) =>
@@ -22,7 +25,9 @@
         tile.matches('[class*="content-id-RD"]');
 
     const allTiles = [...document.querySelectorAll(TILE_SELECTOR)].filter(
-        (tile) => !tile.parentElement.closest(TILE_SELECTOR),
+        (tile) =>
+            !tile.parentElement.closest(TILE_SELECTOR) &&
+            tile.querySelector(BUTTON_TARGET_SELECTOR),
     );
     if (allTiles.length === 0) {
         console.error("No video tiles found. Wait for the page to load.");
@@ -32,10 +37,15 @@
     const mix = allTiles.find(isMixTile);
     if (mix && !tiles.includes(mix)) tiles.push(mix);
 
-    // Open the first tile's ⋮ menu and wait for YouTube to render it.
-    const menuButton = tiles[0].querySelector(MENU_BUTTON_SELECTOR);
+    // Open the ⋮ menu of the first tile that has one, and wait for YouTube
+    // to render it.
+    const menuButton = tiles
+        .map((tile) => tile.querySelector(MENU_BUTTON_SELECTOR))
+        .find(Boolean);
     if (!menuButton) {
-        console.error("No ⋮ menu button found on the first tile.");
+        console.error(
+            `No ⋮ menu button found in ${tiles.length} tiles (looked for "${MENU_BUTTON_SELECTOR}").`,
+        );
         return;
     }
     menuButton.click();
@@ -140,7 +150,7 @@
 <!--
     Captured from youtube.com${pathname} (${lang}) on ${date} by
     scripts/capture-page.js. Tile text, links and IDs are placeholders.
-    #captured-menu holds the ⋮ menu YouTube showed for the first tile.
+    #captured-menu holds the ⋮ menu YouTube showed for one of the tiles.
 -->
 <html lang="${lang}">
     <head>
