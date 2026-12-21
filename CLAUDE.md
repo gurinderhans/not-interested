@@ -15,6 +15,7 @@
 
 - `./debug.sh`: run the extension in Firefox with `web-ext run --devtools`.
 - `./build.sh <version>`: zip the extension into `dist/nah-<version>.zip`.
+- `npm run lint`: `web-ext lint` (the add-on store's validator) on `src/`. Warnings fail the run.
 - `npm run format` / `npm run format:check`: Prettier, using the root `.prettierrc` (4-space indent).
 
 ## Working agreement
