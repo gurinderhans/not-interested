@@ -1,0 +1,4 @@
+# Captured YouTube pages are kept exactly as scripts/capture-page.js saved
+# them. Prettier rewraps long text, which changes textContent (e.g. the
+# "Not interested" menu label that nah.js matches on).
+tests/e2e/pages/*.html

@@ -10,7 +10,7 @@
 - `src/options.html` / `src/options.js`: settings saved to `storage.sync` (`fontSize`, `isDebuggingEnabled`, `shouldHideNahButton`, `shouldHideChannelButton`, `nahButtonLabel`, `channelButtonLabel`, `isTouchscreenEnabled`).
 - `src/touchscreen.js`, `src/page-bridge.js`: experimental touchscreen click support.
 - `scripts/scrape-labels.js`: paste into the browser console on YouTube, with YouTube's language set to the one you're adding. It prints the `LABELS` entry (or the `SUBSCRIPTION_LABELS` entry, on `/feed/subscriptions`) to add to `constants.js`.
-- `scripts/capture-page.js`: paste into the browser console on a YouTube page (home, watch or subscriptions) to download it as an offline test page for `tests/e2e/pages/`. It keeps a few tiles and the first tile's ⋮ menu, and replaces tile text, links and IDs with placeholders. Run `npm run format` after adding a captured page.
+- `scripts/capture-page.js`: paste into the browser console on a YouTube page (home, watch or subscriptions) to download it as an offline test page for `tests/e2e/pages/`. It keeps a few tiles and the first tile's ⋮ menu, and replaces tile text, links and IDs with placeholders. Commit captured pages exactly as downloaded: `.prettierignore` excludes them, because reformatting changes the text `nah.js` matches on.
 
 ## Commands
 
