@@ -3,6 +3,7 @@
     "private": true,
     "description": "Dev tooling for the Nah browser extension. The extension itself lives in src/ and has no build step.",
     "scripts": {
+        "test": "npm run format:check && npm run lint && npm run test:unit && npm run test:packaging && npm run test:e2e",
         "format": "prettier --write src tests scripts",
         "format:check": "prettier --check src tests scripts",
         "lint": "web-ext lint --source-dir src --warnings-as-errors",

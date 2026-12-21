@@ -4,7 +4,7 @@
 //   npm run test:e2e -- --headful        watch the browsers
 //   npm run test:e2e -- --browser firefox
 //   npm run test:live -- --url https://www.youtube.com/watch?v=...
-//   npm run test:live -- --login         sign in for the signed-in live tests
+//   npm run test:live -- --login         sign in again, without running tests
 //
 // The flags are passed to the tests as E2E_HEADFUL / E2E_BROWSERS /
 // LIVE_URL (see browser.js and tests/live/), which can also be set directly,
@@ -38,11 +38,38 @@ if (options.headful) env.E2E_HEADFUL = "1";
 if (options.browser) env.E2E_BROWSERS = options.browser;
 if (options.url) env.LIVE_URL = options.url;
 
-const args = options.login
-    ? ["tests/live/login.js"]
-    : [
-          "--test",
-          options.live ? "tests/live/**/*.test.js" : "tests/e2e/**/*.test.js",
-      ];
-const result = spawnSync(process.execPath, args, { stdio: "inherit", env });
-process.exit(result.status ?? 1);
+function runNode(args, extraEnv = {}) {
+    return spawnSync(process.execPath, args, {
+        stdio: "inherit",
+        env: { ...env, ...extraEnv },
+    }).status;
+}
+
+(async () => {
+    if (options.login) process.exit(runNode(["tests/live/login.js"]) ?? 1);
+
+    if (options.live) {
+        // Sign in by hand first, for any browser without a working session.
+        const { hasSignedInSession } = require("../live/profiles");
+        const browsers = options.browser
+            ? [options.browser]
+            : ["chrome", "firefox"];
+        for (const browserName of browsers) {
+            process.stdout.write(`${browserName}: checking sign-in... `);
+            if (await hasSignedInSession(browserName)) {
+                console.log("signed in");
+                continue;
+            }
+            console.log("not signed in");
+            const status = runNode(["tests/live/login.js"], {
+                E2E_BROWSERS: browserName,
+            });
+            if (status !== 0) process.exit(status ?? 1);
+        }
+    }
+
+    const tests = options.live
+        ? "tests/live/**/*.test.js"
+        : "tests/e2e/**/*.test.js";
+    process.exit(runNode(["--test", tests]) ?? 1);
+})();

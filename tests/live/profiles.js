@@ -1,6 +1,7 @@
 // Signed-in browser profiles for the live tests, kept in the gitignored
 // .cache/live-profile/<browser>/. Created by `npm run test:live -- --login`.
 
+const puppeteer = require("puppeteer");
 const fs = require("node:fs");
 const path = require("node:path");
 
@@ -25,4 +26,23 @@ async function isSignedIn(page) {
     return found.evaluate((el, sel) => el.matches(sel), avatar);
 }
 
-module.exports = { profileDir, hasProfile, isSignedIn };
+// True if the browser's saved profile is still signed in to YouTube.
+// Opens it headless, without the extension, just to look.
+async function hasSignedInSession(browserName) {
+    if (!hasProfile(browserName)) return false;
+    const browser = await puppeteer.launch({
+        browser: browserName,
+        userDataDir: profileDir(browserName),
+    });
+    try {
+        const page = await browser.newPage();
+        await page.goto("https://www.youtube.com/", {
+            waitUntil: "domcontentloaded",
+        });
+        return await isSignedIn(page);
+    } finally {
+        await browser.close();
+    }
+}
+
+module.exports = { profileDir, hasProfile, isSignedIn, hasSignedInSession };
