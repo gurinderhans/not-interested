@@ -12,16 +12,21 @@ const path = require("node:path");
 const EXTENSION_PATH = path.join(__dirname, "../../src");
 const PAGES_DIR = path.join(__dirname, "pages");
 
-// Which browsers to run, e.g. E2E_BROWSERS=firefox npm run test:e2e
+// Which browsers to run, e.g. E2E_BROWSERS=firefox (default: both).
 const BROWSERS = (process.env.E2E_BROWSERS ?? "chrome,firefox")
     .split(",")
     .map((name) => name.trim())
     .filter(Boolean);
 
+// E2E_HEADFUL=1 opens real windows and slows each action down so you can
+// follow along. Headless is the default.
+const HEADFUL = process.env.E2E_HEADFUL === "1";
+
 async function launchWithExtension(browserName) {
     const browser = await puppeteer.launch({
         browser: browserName,
-        headless: true,
+        headless: !HEADFUL,
+        slowMo: HEADFUL ? 100 : 0,
         // Both are needed for installExtension() in Chrome.
         enableExtensions: true,
         pipe: true,

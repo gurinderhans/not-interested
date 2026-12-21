@@ -19,7 +19,7 @@
 - `npm run format` / `npm run format:check`: Prettier on `src/`, `tests/` and `scripts/`, using the root `.prettierrc` (4-space indent).
 - `npm run test:unit`: unit tests in `tests/unit/`, using Node's built-in test runner.
 - `npm run test:packaging`: runs `build.sh` and checks the zip has every file the manifest and options page need (`tests/packaging.test.js`).
-- `npm run test:e2e`: end-to-end tests in `tests/e2e/`, in Chrome and Firefox via Puppeteer. Saved pages from `tests/e2e/pages/` are served for youtube.com requests, and all other network requests are blocked. Use `E2E_BROWSERS=firefox` (or `chrome`) to run one browser. `npm install` downloads the test browsers into `.cache/puppeteer/` (see `.puppeteerrc.cjs`).
+- `npm run test:e2e`: end-to-end tests in `tests/e2e/`, in Chrome and Firefox via Puppeteer. Saved pages from `tests/e2e/pages/` are served for youtube.com requests, and all other network requests are blocked. Headless by default. `npm run test:e2e -- --headful` opens real browser windows, and `-- --browser firefox` (or `chrome`) runs one browser. In CI, use the `E2E_HEADFUL=1` / `E2E_BROWSERS=firefox` environment variables instead. `npm install` downloads the test browsers into `.cache/puppeteer/` (see `.puppeteerrc.cjs`).
 
 ## Working agreement
 
