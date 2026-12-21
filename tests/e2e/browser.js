@@ -3,7 +3,8 @@
 // Launches Chrome or Firefox (via Puppeteer) with the unpacked extension from
 // src/ installed. Requests to youtube.com are answered with saved pages from
 // tests/e2e/pages/, and every other request is blocked, so the tests never
-// touch the network.
+// touch the network. Each served page also gets youtube-stand-in.js, which
+// fakes the bits of YouTube's own JavaScript that nah.js relies on.
 
 const puppeteer = require("puppeteer");
 const fs = require("node:fs");
@@ -11,6 +12,10 @@ const path = require("node:path");
 
 const EXTENSION_PATH = path.join(__dirname, "../../src");
 const PAGES_DIR = path.join(__dirname, "pages");
+const STAND_IN_SCRIPT = fs.readFileSync(
+    path.join(__dirname, "youtube-stand-in.js"),
+    "utf8",
+);
 
 // Which browsers to run, e.g. E2E_BROWSERS=firefox (default: both).
 const BROWSERS = (process.env.E2E_BROWSERS ?? "chrome,firefox")
@@ -45,10 +50,15 @@ async function openYouTubeTab(browser, routes) {
         const url = new URL(request.url());
         const file = url.hostname === "www.youtube.com" && routes[url.pathname];
         if (!file) return request.abort();
+        const html = fs.readFileSync(path.join(PAGES_DIR, file), "utf8");
         return request.respond({
             status: 200,
             contentType: "text/html; charset=utf-8",
-            body: fs.readFileSync(path.join(PAGES_DIR, file)),
+            // A function, so "$" in the script isn't treated as a pattern.
+            body: html.replace(
+                "</body>",
+                () => `<script>${STAND_IN_SCRIPT}</script></body>`,
+            ),
         });
     });
     return page;

@@ -43,3 +43,4 @@ When YouTube changes its page, update the saved pages (re-capture them) along wi
 ## Known issues (out of scope for now)
 
 - **Touchscreen mode is broken**: `nah.js` calls `ensureBridge()`, which is defined in `touchscreen.js`, but `touchscreen.js` isn't in the manifest's `content_scripts`. Also, `build.sh` leaves out `touchscreen.js` and `page-bridge.js`.
+- **The ⋮ menu can flash up after clicking 👎/❌**: in `actionNah`, `nah.js` calls `clickButton(notInterestedBtn)` without `await`. The retry loop ends and the `finally` block removes `hide-popup` before the item is actually clicked, because `clickButton` waits for a storage read first. `tests/e2e/home.test.js` has a `todo` test for this. Adding the `await` fixes it.
