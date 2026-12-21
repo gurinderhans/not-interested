@@ -35,6 +35,9 @@ async function launchWithExtension(browserName) {
         // Both are needed for installExtension() in Chrome.
         enableExtensions: true,
         pipe: true,
+        // Mute audio (the live tests open a real, autoplaying watch page).
+        args: browserName === "chrome" ? ["--mute-audio"] : [],
+        extraPrefsFirefox: { "media.volume_scale": "0.0" },
     });
     await browser.installExtension(EXTENSION_PATH);
     return browser;
