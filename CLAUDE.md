@@ -1,0 +1,40 @@
+# CLAUDE.md
+
+## Project
+
+"Nah" is a browser extension (Firefox and Chrome, Manifest V3) that adds one-click 👎 "Not interested" and ❌ "Don't recommend channel" buttons to YouTube video tiles. It is plain JavaScript with no build step and no framework.
+
+- `src/manifest.json`: the extension manifest. The content scripts are `constants.js` and `nah.js` on `https://*.youtube.com/*`.
+- `src/nah.js`: the content script. Every 2s it scans for video tiles, adds buttons, and on click opens YouTube's ⋮ menu and clicks the matching item by its translated label.
+- `src/constants.js`: `LABELS` (homepage and sidebar) and `SUBSCRIPTION_LABELS` (subscriptions feed), keyed by YouTube's `<html lang>`.
+- `src/options.html` / `src/options.js`: settings saved to `storage.sync` (`fontSize`, `isDebuggingEnabled`, `shouldHideNahButton`, `shouldHideChannelButton`, `nahButtonLabel`, `channelButtonLabel`, `isTouchscreenEnabled`).
+- `src/touchscreen.js`, `src/page-bridge.js`: experimental touchscreen click support.
+- `scripts/scrape-labels.js`: run in the browser console on YouTube to scrape menu labels for each language.
+
+## Commands
+
+- `./debug.sh`: run the extension in Firefox with `web-ext run --devtools`.
+- `./build.sh <version>`: zip the extension into `dist/nah-<version>.zip`.
+- Formatting: Prettier, using `src/.prettierrc` (4-space indent).
+
+## Working agreement
+
+- Work in **slices**. Each slice is one small commit that Liam can read and understand on its own.
+- After each slice, stop and let Liam review. **Liam commits**, unless they say otherwise. Don't commit or push.
+- Keep slices focused. Any unrelated fix or refactor gets its own slice.
+- Don't fix out-of-scope issues you notice. Mention them and list them under "Known issues".
+
+## Testing strategy
+
+YouTube changing its page structure is the main way this extension breaks, much more often than bugs in our own code. So testing is split by what each kind of test protects against:
+
+1. **Static checks (every PR)**: `prettier --check`, `web-ext lint` (the add-on store's validation), and a packaging check that every file the manifest refers to is in the built zip.
+2. **Unit tests (every PR, minimal)**: only where they are cheap. For example, check that the label tables are complete: every language has non-empty labels, and both tables cover the same languages. The content script is one wrapped function that mostly manipulates the page, so don't restructure it just to unit test it.
+3. **End-to-end tests against saved YouTube pages (every PR, the main safety net)**: Playwright loads the real `src/` into Chromium and serves saved YouTube HTML for `youtube.com` requests. YouTube's menu is built by its own JavaScript, so each saved page includes a small stand-in that inserts the captured menu HTML when ⋮ is clicked. Tests cover button injection, 👎/❌ clicks choosing the right menu item, mix tiles getting no ❌, the subscriptions feed, several languages, and the settings. They run with no network access and give the same result every time. Chromium is used because Playwright can't load Firefox extensions. The logic is shared between browsers.
+4. **Live YouTube check (nightly, later, never blocks a PR)**: a scheduled job against real youtube.com to spot YouTube changes early. It is expected to be flaky (consent screens, bot checks), and it must not click "Not interested" on a real account.
+
+When YouTube changes its page, update the saved pages (re-capture them) along with the code fix, so the tests reflect the new structure.
+
+## Known issues (out of scope for now)
+
+- **Touchscreen mode is broken**: `nah.js` calls `ensureBridge()`, which is defined in `touchscreen.js`, but `touchscreen.js` isn't in the manifest's `content_scripts`. Also, `build.sh` leaves out `touchscreen.js` and `page-bridge.js`.
