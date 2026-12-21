@@ -310,7 +310,7 @@
 
                 if (notInterestedBtn) {
                     logger("clicking", notInterestedBtn.textContent.trim());
-                    clickButton(notInterestedBtn);
+                    await clickButton(notInterestedBtn);
 
                     const videoPreview =
                         document.querySelector("ytd-video-preview");

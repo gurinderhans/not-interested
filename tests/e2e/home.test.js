@@ -9,6 +9,20 @@ const { BROWSERS, launchWithExtension, openYouTubeTab } = require("./browser");
 // nah.js scans for tiles every 2s (see the setInterval in nah.js).
 const SCAN_INTERVAL_MS = 2000;
 
+// Each extension button, and the menu item it should click.
+const CLICK_CASES = [
+    {
+        button: "👎",
+        selector: ".nah-btn.btn-top",
+        menuItem: "Not interested",
+    },
+    {
+        button: "❌",
+        selector: ".nah-btn.btn-bottom",
+        menuItem: "Don't recommend channel",
+    },
+];
+
 // For each element nah.js adds buttons to, the text of the 👎 (btn-top) and
 // ❌ (btn-bottom) buttons it contains.
 function buttonsPerTile(page) {
@@ -62,63 +76,59 @@ for (const browserName of BROWSERS) {
             }
         });
 
-        describe("clicking 👎", () => {
-            let tab;
-            let standIn;
-            before(async () => {
-                // A fresh tab, so clicking doesn't affect the tests above.
-                tab = await openYouTubeTab(browser, {
-                    "/": "youtube-home-en.html",
+        for (const { button, selector, menuItem } of CLICK_CASES) {
+            describe(`clicking ${button}`, () => {
+                let tab;
+                let standIn;
+                before(async () => {
+                    // A fresh tab, so clicking doesn't affect other tests.
+                    tab = await openYouTubeTab(browser, {
+                        "/": "youtube-home-en.html",
+                    });
+                    await tab.goto("https://www.youtube.com/");
+                    const nahButton = await tab.waitForSelector(selector, {
+                        timeout: 5000,
+                    });
+                    // Click via the DOM rather than the mouse: captured pages
+                    // have no YouTube CSS, so the absolutely positioned
+                    // buttons of different tiles overlap and a mouse click
+                    // would hit the wrong one.
+                    await nahButton.evaluate((el) => el.click());
+
+                    // nah.js opens the ⋮ menu, waits for it, then clicks the
+                    // item.
+                    await tab.waitForFunction(
+                        () => window.__standIn.clicks.length > 0,
+                        { timeout: 5000 },
+                    );
+                    standIn = await tab.evaluate(() => window.__standIn);
                 });
-                await tab.goto("https://www.youtube.com/");
-                const nahButton = await tab.waitForSelector(
-                    ".nah-btn.btn-top",
-                    { timeout: 5000 },
-                );
-                // Click via the DOM rather than the mouse: captured pages have
-                // no YouTube CSS, so the absolutely positioned buttons of
-                // different tiles overlap and a mouse click would hit the
-                // wrong one.
-                await nahButton.evaluate((button) => button.click());
+                after(async () => {
+                    await tab?.close();
+                });
 
-                // nah.js opens the ⋮ menu, waits for it, then clicks the item.
-                await tab.waitForFunction(
-                    () => window.__standIn.clicks.length > 0,
-                    { timeout: 5000 },
-                );
-                standIn = await tab.evaluate(() => window.__standIn);
-            });
-            after(async () => {
-                await tab?.close();
-            });
+                test(`opens the ⋮ menu and clicks '${menuItem}'`, () => {
+                    assert.equal(standIn.menuOpens, 1);
+                    assert.deepEqual(
+                        standIn.clicks.map((click) => click.label),
+                        [menuItem],
+                    );
+                });
 
-            test("opens the ⋮ menu and clicks 'Not interested'", () => {
-                assert.equal(standIn.menuOpens, 1);
-                assert.deepEqual(
-                    standIn.clicks.map((click) => click.label),
-                    ["Not interested"],
-                );
-            });
-
-            test(
-                "keeps the menu hidden while clicking it",
-                {
-                    todo: "Known issue in CLAUDE.md: nah.js doesn't await clickButton(), so the popup is un-hidden before the item is clicked",
-                },
-                () => {
+                test("keeps the menu hidden while clicking it", () => {
                     assert.equal(standIn.clicks[0].popupHidden, true);
-                },
-            );
+                });
 
-            test("un-hides the popup container afterwards", async () => {
-                await tab.waitForFunction(
-                    () =>
-                        !document
-                            .querySelector("ytd-popup-container")
-                            .classList.contains("hide-popup"),
-                    { timeout: 5000 },
-                );
+                test("un-hides the popup container afterwards", async () => {
+                    await tab.waitForFunction(
+                        () =>
+                            !document
+                                .querySelector("ytd-popup-container")
+                                .classList.contains("hide-popup"),
+                        { timeout: 5000 },
+                    );
+                });
             });
-        });
+        }
     });
 }
