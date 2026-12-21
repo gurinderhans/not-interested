@@ -7,10 +7,12 @@
         "format:check": "prettier --check src tests",
         "lint": "web-ext lint --source-dir src --warnings-as-errors",
         "test:unit": "node --test \"tests/unit/**/*.test.js\"",
-        "test:packaging": "node --test tests/packaging.test.js"
+        "test:packaging": "node --test tests/packaging.test.js",
+        "test:e2e": "node --test \"tests/e2e/**/*.test.js\""
     },
     "devDependencies": {
         "prettier": "^3.10.3",
+        "puppeteer": "^26.3.0",
         "web-ext": "^10.10.0"
     }
 }

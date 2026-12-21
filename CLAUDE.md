@@ -19,6 +19,7 @@
 - `npm run format` / `npm run format:check`: Prettier on `src/` and `tests/`, using the root `.prettierrc` (4-space indent).
 - `npm run test:unit`: unit tests in `tests/unit/`, using Node's built-in test runner.
 - `npm run test:packaging`: runs `build.sh` and checks the zip has every file the manifest and options page need (`tests/packaging.test.js`).
+- `npm run test:e2e`: end-to-end tests in `tests/e2e/`, in Chrome and Firefox via Puppeteer. Saved pages from `tests/e2e/pages/` are served for youtube.com requests, and all other network requests are blocked. Use `E2E_BROWSERS=firefox` (or `chrome`) to run one browser. `npm install` downloads the test browsers into `.cache/puppeteer/` (see `.puppeteerrc.cjs`).
 
 ## Working agreement
 
@@ -33,7 +34,7 @@ YouTube changing its page structure is the main way this extension breaks, much 
 
 1. **Static checks (every PR)**: `prettier --check`, `web-ext lint` (the add-on store's validation), and a packaging check that every file the manifest refers to is in the built zip.
 2. **Unit tests (every PR, minimal)**: only where they are cheap. For example, check that the label tables are complete: every language has non-empty labels, and both tables cover the same languages. The content script is one wrapped function that mostly manipulates the page, so don't restructure it just to unit test it.
-3. **End-to-end tests against saved YouTube pages (every PR, the main safety net)**: Playwright loads the real `src/` into Chromium and serves saved YouTube HTML for `youtube.com` requests. YouTube's menu is built by its own JavaScript, so each saved page includes a small stand-in that inserts the captured menu HTML when ⋮ is clicked. Tests cover button injection, 👎/❌ clicks choosing the right menu item, mix tiles getting no ❌, the subscriptions feed, several languages, and the settings. They run with no network access and give the same result every time. Chromium is used because Playwright can't load Firefox extensions. The logic is shared between browsers.
+3. **End-to-end tests against saved YouTube pages (every PR, the main safety net)**: Puppeteer installs the real `src/` into both Chrome and Firefox and serves saved YouTube HTML for `youtube.com` requests. YouTube's menu is built by its own JavaScript, so each saved page includes a small stand-in that inserts the captured menu HTML when ⋮ is clicked. Tests cover button injection, 👎/❌ clicks choosing the right menu item, mix tiles getting no ❌, the subscriptions feed, several languages, and the settings. They run with no network access and give the same result every time. Every test runs in both browsers. Puppeteer is used rather than Playwright because Playwright can't load Firefox extensions.
 4. **Live YouTube check (nightly, later, never blocks a PR)**: a scheduled job against real youtube.com to spot YouTube changes early. It is expected to be flaky (consent screens, bot checks), and it must not click "Not interested" on a real account.
 
 When YouTube changes its page, update the saved pages (re-capture them) along with the code fix, so the tests reflect the new structure.

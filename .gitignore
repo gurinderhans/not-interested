@@ -3,3 +3,4 @@
 dist
 scripts/
 node_modules
+.cache/
