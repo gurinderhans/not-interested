@@ -18,6 +18,7 @@
 - `npm run lint`: `web-ext lint` (the add-on store's validator) on `src/`. Warnings fail the run.
 - `npm run format` / `npm run format:check`: Prettier on `src/` and `tests/`, using the root `.prettierrc` (4-space indent).
 - `npm run test:unit`: unit tests in `tests/unit/`, using Node's built-in test runner.
+- `npm run test:packaging`: runs `build.sh` and checks the zip has every file the manifest and options page need (`tests/packaging.test.js`).
 
 ## Working agreement
 

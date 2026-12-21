@@ -6,7 +6,8 @@
         "format": "prettier --write src tests",
         "format:check": "prettier --check src tests",
         "lint": "web-ext lint --source-dir src --warnings-as-errors",
-        "test:unit": "node --test \"tests/unit/**/*.test.js\""
+        "test:unit": "node --test \"tests/unit/**/*.test.js\"",
+        "test:packaging": "node --test tests/packaging.test.js"
     },
     "devDependencies": {
         "prettier": "^3.10.3",
