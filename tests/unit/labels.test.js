@@ -4,19 +4,7 @@
 
 const { test } = require("node:test");
 const assert = require("node:assert/strict");
-const fs = require("node:fs");
-const path = require("node:path");
-const vm = require("node:vm");
-
-// constants.js is a content script with top-level consts and no exports,
-// so evaluate it in a sandbox and read the consts back out.
-function loadConstants() {
-    const file = path.join(__dirname, "../../src/constants.js");
-    const code = fs.readFileSync(file, "utf8");
-    return new vm.Script(
-        `${code}\n;({ LABELS, SUBSCRIPTION_LABELS })`,
-    ).runInNewContext();
-}
+const { loadConstants } = require("../load-constants");
 
 const { LABELS, SUBSCRIPTION_LABELS } = loadConstants();
 

@@ -27,9 +27,12 @@ const BROWSERS = (process.env.E2E_BROWSERS ?? "chrome,firefox")
 // follow along. Headless is the default.
 const HEADFUL = process.env.E2E_HEADFUL === "1";
 
-async function launchWithExtension(browserName) {
+// userDataDir: a browser profile to reuse, e.g. a signed-in one for the live
+// tests. Omit it for a fresh, throwaway profile.
+async function launchWithExtension(browserName, { userDataDir } = {}) {
     const browser = await puppeteer.launch({
         browser: browserName,
+        userDataDir,
         headless: !HEADFUL,
         slowMo: HEADFUL ? 100 : 0,
         // Both are needed for installExtension() in Chrome.
