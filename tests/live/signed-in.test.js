@@ -2,9 +2,11 @@
 // (see login.js). Run with `npm run test:live`; browsers without a saved
 // profile, or whose session has expired, are skipped with instructions.
 //
-// Checks the part the logged-out test can't: that YouTube's ⋮ menu has the
-// "Not interested" and "Don't recommend channel" labels nah.js matches, for
-// the page's language. It doesn't click them.
+// Checks the parts the logged-out test can't:
+// - YouTube's ⋮ menu has the "Not interested" and "Don't recommend channel"
+//   labels nah.js matches, for the page's language.
+// - A real mouse click on 👎 on the homepage makes YouTube remove the video.
+//   This marks a video "Not interested" on the test account on every run.
 
 const { describe, test, before, after } = require("node:test");
 const assert = require("node:assert/strict");
@@ -26,7 +28,7 @@ function labelsFor(lang) {
 }
 
 for (const browserName of BROWSERS) {
-    describe(`${browserName}: live watch page (signed in)`, () => {
+    describe(`${browserName}: live (signed in)`, () => {
         if (!hasProfile(browserName)) {
             test(`skipped: no signed-in profile, ${LOGIN_HINT}`, {
                 skip: true,
@@ -49,7 +51,7 @@ for (const browserName of BROWSERS) {
             await browser?.close();
         });
 
-        test("⋮ menu has the labels nah.js matches", async (t) => {
+        test("watch page: ⋮ menu has the labels nah.js matches", async (t) => {
             if (!signedIn) {
                 t.skip(`the saved session has expired, ${LOGIN_HINT}`);
                 return;
@@ -99,6 +101,64 @@ for (const browserName of BROWSERS) {
                     lowered.includes(expected[key].toLowerCase()),
                     `menu has no "${expected[key]}" (${lang}). Menu items: ${JSON.stringify(items)}`,
                 );
+            }
+        });
+
+        test("homepage: a real click on 👎 removes the video", async (t) => {
+            if (!signedIn) {
+                t.skip(`the saved session has expired, ${LOGIN_HINT}`);
+                return;
+            }
+            const home = await browser.newPage();
+            try {
+                await home.goto("https://www.youtube.com/", {
+                    waitUntil: "domcontentloaded",
+                });
+                await home.waitForSelector(
+                    "ytd-rich-item-renderer .nah-btn.btn-top",
+                    { timeout: TIMEOUT_MS },
+                );
+
+                // The first homepage tile with a 👎, and its title, to
+                // recognise when YouTube has replaced it.
+                const tile = await home.evaluateHandle(() =>
+                    document
+                        .querySelector(
+                            "ytd-rich-item-renderer .nah-btn.btn-top",
+                        )
+                        .closest("ytd-rich-item-renderer"),
+                );
+                const title = await tile.evaluate(
+                    (el) => el.querySelector("h3")?.textContent.trim() ?? "",
+                );
+                assert.ok(title, "the tile has no title to check against");
+
+                const nahButton = await tile.$(".nah-btn.btn-top");
+                await nahButton.evaluate((el) =>
+                    el.scrollIntoView({ block: "center" }),
+                );
+                // A real mouse click: fails if something covers the button.
+                await nahButton.click();
+
+                // YouTube swaps the tile for a "Video removed" notice (in the
+                // page's language), so wait for the title to disappear.
+                await home.waitForFunction(
+                    (el, oldTitle) =>
+                        !el.isConnected || !el.textContent.includes(oldTitle),
+                    { timeout: TIMEOUT_MS },
+                    tile,
+                    title,
+                );
+                // And nah.js un-hides the popup container afterwards.
+                await home.waitForFunction(
+                    () =>
+                        !document
+                            .querySelector("ytd-popup-container")
+                            ?.classList.contains("hide-popup"),
+                    { timeout: TIMEOUT_MS },
+                );
+            } finally {
+                await home.close();
             }
         });
     });
