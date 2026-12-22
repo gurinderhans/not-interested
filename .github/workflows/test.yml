@@ -1,0 +1,44 @@
+# Runs every offline check (`npm test`) on pull requests and on pushes to
+# master: formatting, the add-on linter, unit tests, the packaging check,
+# and the end-to-end tests in Chrome and Firefox against saved YouTube pages.
+# The live tests (`npm run test:live`) aren't run here: they need the network
+# and a signed-in YouTube account.
+
+name: Tests
+
+on:
+    pull_request:
+    push:
+        branches: [master]
+
+permissions:
+    contents: read
+
+jobs:
+    test:
+        runs-on: ubuntu-24.04
+        timeout-minutes: 15
+        steps:
+            - uses: actions/checkout@v4
+
+            - uses: actions/setup-node@v4
+              with:
+                  # Puppeteer needs Node 22.12 or newer.
+                  node-version: 22
+                  cache: npm
+
+            # The test Chrome and Firefox (~900 MB) that `npm ci` downloads
+            # into .cache/puppeteer (see .puppeteerrc.cjs).
+            - name: Cache test browsers
+              uses: actions/cache@v4
+              with:
+                  path: .cache/puppeteer
+                  key: puppeteer-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+
+            - run: npm ci
+
+            # Ubuntu 24.04 blocks the user namespaces Chrome's sandbox needs.
+            - name: Allow Chrome's sandbox
+              run: echo 0 | sudo tee /proc/sys/kernel/apparmor_restrict_unprivileged_userns
+
+            - run: npm test
